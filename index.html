@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบทดสอบวิทยาศาสตร์: คลิกเพื่อเฉลย</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;700&display=swap');
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        h1 { text-align: center; color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        
+        .score-board {
+            position: sticky;
+            top: 10px;
+            background: #3498db;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .question-card {
+            background: #ffffff;
+            border: 1px solid #e1e8ed;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+        }
+
+        .q-text { font-weight: bold; font-size: 1.1em; margin-bottom: 15px; display: block; }
+
+        .options-list { display: flex; flex-direction: column; gap: 8px; }
+
+        .option {
+            padding: 12px;
+            border: 2px solid #edf2f7;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        .option:hover { background-color: #f7fafc; border-color: #cbd5e0; }
+
+        /* สีเมื่อตอบถูก */
+        .correct {
+            background-color: #c6f6d5 !important;
+            border-color: #48bb78 !important;
+            color: #22543d;
+            font-weight: bold;
+        }
+        .correct::after { content: " ✓ (ถูกต้อง)"; position: absolute; right: 15px; }
+
+        /* สีเมื่อตอบผิด */
+        .wrong {
+            background-color: #fed7d7 !important;
+            border-color: #f56565 !important;
+            color: #742a2a;
+        }
+        .wrong::after { content: " ✗ (ผิด)"; position: absolute; right: 15px; }
+
+        .disabled { pointer-events: none; }
+
+        .explanation {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #ebf8ff;
+            border-left: 4px solid #3182ce;
+            font-size: 0.9em;
+            display: none;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>วิทยาศาสตร์: พลังงานกับชีวิต</h1>
+    <div class="score-board">คะแนนปัจจุบัน: <span id="score">0</span> / 20</div>
+
+    <div id="quiz-box"></div>
+</div>
+
+<script>
+    const quizData = [
+        // บทที่ 1
+        { q: "1. ปรากฏการณ์กลางวันและกลางคืนเกิดจากอะไร?", options: ["ก. โลกหมุนรอบดวงอาทิตย์", "ข. โลกหมุนรอบตัวเอง", "ค. ดวงจันทร์บังดวงอาทิตย์", "ง. โลกหยุดนิ่ง"], ans: 1, hint: "โลกใช้เวลา 24 ชั่วโมงในการหมุนรอบตัวเอง" },
+        { q: "2. โลกหมุนรอบตัวเองจากทิศใดไปทิศใด?", options: ["ก. ตะวันออกไปตะวันตก", "ข. ตะวันตกไปตะวันออก", "ค. เหนือไปใต้", "ง. ใต้ไปเหนือ"], ans: 1, hint: "ทิศทวนเข็มนาฬิกา ทำให้เห็นดวงอาทิตย์ขึ้นทางทิศตะวันออก" },
+        { q: "3. พืชต้องการแสงจากดวงอาทิตย์เพื่ออะไร?", options: ["ก. เพื่อความสวยงาม", "ข. เพื่อการหายใจ", "ค. เพื่อสร้างอาหาร", "ง. เพื่อเพิ่มความร้อน"], ans: 2, hint: "กระบวนการนี้เรียกว่า การสังเคราะห์ด้วยแสง" },
+        { q: "4. 1 วัน บนโลกมีกี่ชั่วโมง?", options: ["ก. 12 ชั่วโมง", "ข. 24 ชั่วโมง", "ค. 48 ชั่วโมง", "ง. 60 ชั่วโมง"], ans: 1, hint: "เท่ากับเวลาที่โลกหมุนรอบตัวเอง 1 รอบ" },
+        { q: "5. ทิศที่ดวงอาทิตย์ตกคือทิศใด?", options: ["ก. ทิศตะวันออก", "ข. ทิศเหนือ", "ค. ทิศใต้", "ง. ทิศตะวันตก"], ans: 3, hint: "ดวงอาทิตย์ตกทางทิศตะวันตกเสมอ" },
+        { q: "6. แหล่งพลังงานที่สำคัญที่สุดของโลกคือ?", options: ["ก. ดวงจันทร์", "ข. ดวงอาทิตย์", "ค. ถ่านหิน", "ง. น้ำมัน"], ans: 1, hint: "ให้ทั้งแสงสว่างและความร้อน" },
+        { q: "7. เงาจะปรากฏในทิศทางใดของดวงอาทิตย์?", options: ["ก. ทิศเดียวกับดวงอาทิตย์", "ข. ทิศตรงข้ามกับดวงอาทิตย์", "ค. ทิศเหนือเสมอ", "ง. ทิศใต้เสมอ"], ans: 1, hint: "เงาจะอยู่ตรงข้ามกับแหล่งกำเนิดแสง" },
+        { q: "8. ในตอนเช้า เงาของวัตถุจะชี้ไปทางทิศใด?", options: ["ก. ทิศตะวันออก", "ข. ทิศเหนือ", "ค. ทิศตะวันตก", "ง. ทิศใต้"], ans: 2, hint: "เช้าแดดมาทางตะวันออก เงาจึงไปทางตะวันตก" },
+        { q: "9. ข้อใดไม่ใช่ประโยชน์จากพลังงานความร้อนของดวงอาทิตย์?", options: ["ก. การทำนาเกลือ", "ข. การตากปลาแห้ง", "ค. การผลิตกระแสไฟฟ้าจากเขื่อน", "ง. การให้ความอบอุ่น"], ans: 2, hint: "เขื่อนใช้พลังงานน้ำ ไม่ใช่ความร้อนจากแดดโดยตรง" },
+        { q: "10. ถ้าเราหันหน้าไปทิศเหนือ ขวามือคือทิศใด?", options: ["ก. ตะวันออก", "ข. ตะวันตก", "ค. ใต้", "ง. ตะวันออกเฉียงเหนือ"], ans: 0, hint: "เหนือ-ใต้, ออก(ขวา)-ตก(ซ้าย)" },
+
+        // บทที่ 2
+        { q: "11. พัดลมเปลี่ยนพลังงานไฟฟ้าเป็นพลังงานใด?", options: ["ก. พลังงานแสง", "ข. พลังงานความร้อน", "ค. พลังงานกล", "ง. พลังงานเคมี"], ans: 2, hint: "การหมุนของใบพัดคือพลังงานกล" },
+        { q: "12. เครื่องใช้ไฟฟ้าใดให้พลังงานความร้อน?", options: ["ก. วิทยุ", "ข. โทรทัศน์", "ค. เตารีด", "ง. พัดลม"], ans: 2, hint: "ใช้ความร้อนในการทำให้ผ้าเรียบ" },
+        { q: "13. แหล่งพลังงานใดใช้ผลิตไฟฟ้าแล้วไม่มีวันหมด?", options: ["ก. ถ่านหิน", "ข. แสงอาทิตย์", "ค. ก๊าซธรรมชาติ", "ง. น้ำมันดิบ"], ans: 1, hint: "เรียกว่าพลังงานหมุนเวียน" },
+        { q: "14. อุปกรณ์ใดเปลี่ยนพลังงานกลเป็นพลังงานไฟฟ้า?", options: ["ก. มอเตอร์", "ข. ไดนาโม", "ค. สวิตช์", "ง. แบตเตอรี่"], ans: 1, hint: "พบได้ในรถจักรยานหรือโรงไฟฟ้า" },
+        { q: "15. เครื่องใช้ไฟฟ้าใดเปลี่ยนพลังงานไฟฟ้าเป็นแสง?", options: ["ก. หลอดไฟ", "ข. หม้อหุงข้าว", "ค. ลำโพง", "ง. เตารีด"], ans: 0, hint: "ให้แสงสว่างแก่เรา" },
+        { q: "16. การใช้ไฟฟ้าอย่างปลอดภัยควรทำอย่างไร?", options: ["ก. ใช้มือเปียกเปิดสวิตช์", "ข. เสียบปลั๊กหลายอันในเต้ารับเดียว", "ค. ติดตั้งสายดิน", "ง. ใช้ลวดเหล็กแทนฟิวส์"], ans: 2, hint: "สายดินช่วยป้องกันไฟฟ้ารั่ว" },
+        { q: "17. ข้อใดคือวิธีประหยัดไฟฟ้า?", options: ["ก. เปิดแอร์ทิ้งไว้เมื่อออกจากห้อง", "ข. รีดผ้าครั้งละน้อยๆ บ่อยๆ", "ค. ปิดไฟเมื่อไม่ใช้งาน", "ง. เปิดตู้เย็นค้างไว้นานๆ"], ans: 2, hint: "ปิดและถอดปลั๊กเมื่อเลิกใช้" },
+        { q: "18. ฉลากเบอร์ 5 มีไว้เพื่อบอกอะไร?", options: ["ก. ราคาเครื่องใช้ไฟฟ้า", "ข. ความทนทาน", "ค. การประหยัดพลังงาน", "ง. สถานที่ผลิต"], ans: 2, hint: "ยิ่งเลขมากประสิทธิภาพการประหยัดยิ่งสูง" },
+        { q: "19. พลังงานเสียงเกิดจากเครื่องใช้ไฟฟ้าใด?", options: ["ก. โทรทัศน์", "ข. วิทยุ", "ค. ลำโพง", "ง. ถูกทุกข้อ"], ans: 3, hint: "ทุกข้อให้เสียงออกมาได้" },
+        { q: "20. ข้อใดเป็นพลังงานสิ้นเปลือง?", options: ["ก. พลังงานลม", "ข. พลังงานน้ำ", "ค. น้ำมันเชื้อเพลิง", "ง. พลังงานแสงอาทิตย์"], ans: 2, hint: "น้ำมันใช้แล้วหมดไป ต้องรออีกนับล้านปีเพื่อสร้างใหม่" }
+    ];
+
+    let score = 0;
+    const quizBox = document.getElementById('quiz-box');
+
+    quizData.forEach((data, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.innerHTML = `
+            <span class="q-text">${data.q}</span>
+            <div class="options-list" id="q${index}">
+                ${data.options.map((opt, i) => `<div class="option" onclick="selectOption(${index}, ${i})">${opt}</div>`).join('')}
+            </div>
+            <div class="explanation" id="exp${index}">💡 <b>เฉลย:</b> ${data.options[data.ans]}<br>(${data.hint})</div>
+        `;
+        quizBox.appendChild(card);
+    });
+
+    function selectOption(qIdx, optIdx) {
+        const optionsList = document.getElementById(`q${qIdx}`);
+        const options = optionsList.getElementsByClassName('option');
+        const explanation = document.getElementById(`exp${qIdx}`);
+        const correctAnswer = quizData[qIdx].ans;
+
+        if (optIdx === correctAnswer) {
+            options[optIdx].classList.add('correct');
+            score++;
+            document.getElementById('score').innerText = score;
+        } else {
+            options[optIdx].classList.add('wrong');
+            options[correctAnswer].classList.add('correct'); // แสดงข้อที่ถูก
+        }
+
+        // ปิดการคลิกซ้ำ และแสดงคำอธิบาย
+        for (let opt of options) {
+            opt.classList.add('disabled');
+        }
+        explanation.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
